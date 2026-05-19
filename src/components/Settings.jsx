@@ -1,18 +1,17 @@
 import { useState } from 'react';
-import { getApiKey, setApiKey } from '../services/gemini';
+import { setApiKey } from '../services/gemini';
 import { resetProgress, getProgress } from '../services/progress';
 import { lessons } from '../data/lessons';
 import { Key, Trash2, ExternalLink, Shield, Save, CheckCircle } from 'lucide-react';
 
 export default function Settings({ user }) {
-  const [key, setKey] = useState(getApiKey());
+  const [customKey, setCustomKey] = useState(localStorage.getItem('gemini_api_key') || '');
   const [saved, setSaved] = useState(false);
-  const [showKey, setShowKey] = useState(false);
   const progress = getProgress();
   const totalWords = lessons.reduce((s, l) => s + l.words.length, 0);
 
   const handleSave = () => {
-    setApiKey(key.trim());
+    setApiKey(customKey.trim());
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   };
@@ -71,23 +70,14 @@ export default function Settings({ user }) {
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <input
               className="input"
-              type={showKey ? 'text' : 'password'}
-              value={key}
-              onChange={e => setKey(e.target.value)}
-              placeholder="Paste your Gemini API key here…"
+              type="password"
+              value={customKey}
+              onChange={e => setCustomKey(e.target.value)}
+              placeholder="Paste custom Gemini API key (optional)…"
               id="gemini-api-key-input"
               aria-label="Gemini API Key"
               style={{ flex: 1, minWidth: 200 }}
             />
-            <button
-              className="btn btn-secondary btn-sm"
-              onClick={() => setShowKey(v => !v)}
-              id="toggle-key-visibility"
-              aria-label={showKey ? 'Hide API key' : 'Show API key'}
-              style={{ flexShrink: 0 }}
-            >
-              {showKey ? 'Hide' : 'Show'}
-            </button>
             <button
               className="btn btn-primary"
               onClick={handleSave}
@@ -98,11 +88,15 @@ export default function Settings({ user }) {
               {saved ? <><CheckCircle size={15} /> Saved!</> : <><Save size={15} /> Save</>}
             </button>
           </div>
-          {saved && (
-            <p className="animate-in" style={{ color: 'var(--success)', fontSize: '.82rem', marginTop: 10 }}>
-              ✓ API key saved — AI conversation is ready!
-            </p>
-          )}
+          <div style={{ marginTop: 12, fontSize: '.82rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+            {localStorage.getItem('gemini_api_key') ? (
+              <span style={{ color: 'var(--teal)' }}>✓ Custom API Key is active</span>
+            ) : import.meta.env.VITE_GEMINI_API_KEY ? (
+              <span style={{ color: 'var(--success)' }}>✓ Default System API Key is active and secured</span>
+            ) : (
+              <span style={{ color: 'var(--rose)' }}>⚠️ No active API key. Please add one to chat.</span>
+            )}
+          </div>
         </div>
       </section>
 
